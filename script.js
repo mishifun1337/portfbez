@@ -1,3 +1,12 @@
+
+
+
+
+
+
+
+
+
 /* =====================================================
    1. ДАНІ САЙТУ
    Тут зберігається весь контент розділів і питань.
@@ -212,6 +221,52 @@ const spheres = [
 ];
 
 /* =====================================================
+   ДАНІ: РЕЗЮМЕ ТА ОКРЕМИЙ ФАКТ
+===================================================== */
+const resume = {
+  name: "Горун Павло",
+  city: "Львів",
+  phone: "", // <-- ВПИШИ НОМЕР ТЕЛЕФОНУ СЮДИ, напр. "+380 XX XXX XX XX"
+  position: "Junior DevOps Engineer / Junior Developer",
+  about: "Студент IT STEP Academy, напрям програмування. Маю дуже розвинену логіку та аналітичне мислення, швидко вчуся і розбираюся в складних системах. Хочу розвиватися у DevOps та розробці: автоматизувати процеси й створювати надійні продукти.",
+  education: [
+    "IT STEP Academy, програмування (навчаюся)",
+    "Додаткові курси: логічне мислення, алгоритмічне мислення, продуктове мислення"
+  ],
+  experience: "Небагато, але є: кілька власних проєктів на GitHub, частина з яких завершена, а частина в розробці. Практикую написання чистого коду, роботу з Git і вивчення нових технологій на реальних задачах.",
+  skills: [
+    "Мови програмування: C#, Python, JavaScript, Rust",
+    "Web core: HTML, CSS",
+    "DevOps: Git, Linux, Docker",
+    "Логічне й алгоритмічне мислення",
+    "Продуктовий підхід до задач",
+    "Англійська: B1"
+  ],
+  interests: [
+    "Інженерія: машинобудування та суднобудування (окремі теми)",
+    "Фізика: від основ до базових понять квантової фізики",
+    "Соціологія та психологія: окремі теми, що допомагають розуміти користувачів і працювати в команді"
+  ],
+  qualities: [
+    "Уважність до деталей і швидке навчання",
+    "Емоційна стабільність",
+    "Вміння знаходити спільну мову з людьми, спільні інтереси та зближуватися з учасниками команди",
+    "Цікавість до різних галузей, здатність бачити задачу цілісно"
+  ],
+  facts: [
+    "Цікавлюся одночасно технікою, фізикою та психологією, люблю знаходити зв'язки між різними галузями",
+    "Люблю розбиратися, як працюють складні речі, від кораблів до квантових ефектів"
+    // , "СВІЙ ФАКТ: хобі, спорт, музика тощо"
+  ]
+};
+
+// Окремий блок — НЕ входить до резюме
+const iqFact = {
+  title: "Цікавий факт",
+  text: "За неофіційними тестами IQ близько 131, що відповідає приблизно топ-2% населення."
+};
+
+/* =====================================================
    2. ГЕНЕРАЦІЯ РОЗМІТКИ
    Будує швидкі посилання, розділи та елементи аккордеона
    за даними з масиву `topics` (див. вище).
@@ -367,6 +422,64 @@ const spheres = [
     return section;
   }
 
+    // Допоміжний блок: заголовок + список
+  function resumeList(title, items) {
+    var box = createEl('div', 'resume-group');
+    box.appendChild(createEl('h4', 'resume-group__title', title));
+    var ul = createEl('ul', 'resume-list');
+    items.forEach(function (t) { ul.appendChild(createEl('li', null, t)); });
+    box.appendChild(ul);
+    return box;
+  }
+
+  // Розділ «Резюме» (окремий компонент)
+  function buildResumeSection() {
+    var section = createEl('section', 'topic');
+    section.id = 'resume';
+    section.appendChild(createEl('h3', 'gradient-text', 'Резюме'));
+
+    var card = createEl('article', 'resume-card');
+
+    var head = createEl('header', 'resume-head');
+    head.appendChild(createEl('h4', 'resume-name', resume.name));
+    head.appendChild(createEl('p', 'resume-position', resume.position));
+    var meta = createEl('p', 'resume-meta',
+      'Місто: ' + resume.city + ' · Телефон: ' + (resume.phone || '+380 98 100 72 59'));
+    head.appendChild(meta);
+    card.appendChild(head);
+
+    var about = createEl('div', 'resume-group');
+    about.appendChild(createEl('h4', 'resume-group__title', 'Про себе'));
+    about.appendChild(createEl('p', null, resume.about));
+    card.appendChild(about);
+
+    card.appendChild(resumeList('Освіта', resume.education));
+
+    var exp = createEl('div', 'resume-group');
+    exp.appendChild(createEl('h4', 'resume-group__title', 'Досвід'));
+    exp.appendChild(createEl('p', null, resume.experience));
+    card.appendChild(exp);
+
+    card.appendChild(resumeList('Навички', resume.skills));
+    card.appendChild(resumeList('Інтереси та додаткові знання', resume.interests));
+    card.appendChild(resumeList('Особисті якості', resume.qualities));
+    card.appendChild(resumeList('Цікаві факти про мене', resume.facts));
+
+    section.appendChild(card);
+    return section;
+  }
+
+  // Окремий компонент з фактом про IQ (поза резюме)
+  function buildFactSection() {
+    var section = createEl('section', 'topic');
+    section.id = 'fact';
+    var card = createEl('aside', 'fact-card');
+    card.appendChild(createEl('h3', 'gradient-text', iqFact.title));
+    card.appendChild(createEl('p', null, iqFact.text));
+    section.appendChild(card);
+    return section;
+  }
+
   var navFragment = document.createDocumentFragment();
   var topicsFragment = document.createDocumentFragment();
 
@@ -393,6 +506,22 @@ const spheres = [
     // Розділ сфер додаємо після 5 груп компетентностей
     topicsFragment.appendChild(buildSpheresSection());
   }
+
+    // Резюме
+  var resumeLi = createEl('li');
+  var resumeLink = createEl('a', null, 'Резюме');
+  resumeLink.href = '#resume';
+  resumeLi.appendChild(resumeLink);
+  navFragment.appendChild(resumeLi);
+  topicsFragment.appendChild(buildResumeSection());
+
+  // Окремий факт
+  var factLi = createEl('li');
+  var factLink = createEl('a', null, 'Цікавий факт');
+  factLink.href = '#fact';
+  factLi.appendChild(factLink);
+  navFragment.appendChild(factLi);
+  topicsFragment.appendChild(buildFactSection());
 
   nav.appendChild(navFragment);
   nav.after(topicsFragment);   // розділи йдуть одразу після блоку посилань
@@ -477,3 +606,6 @@ const spheres = [
     });
   });
 })();
+
+
+
